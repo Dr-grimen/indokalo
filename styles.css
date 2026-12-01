@@ -122,3 +122,15 @@ footer a { color: #cfdce4; }
   .collage { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .knapp:hover { transform: none; } }
+
+/* simpler page (1.12.2026): the pay box and the short «who» row */
+.betal { max-width: 720px; margin: 0 auto; text-align: center; }
+.betal .merke { justify-content: center; }
+.betal .merke::before { display: none; }
+.betal h2 { margin-top: 10px; }
+.betal-knapp { margin: 26px 0 10px; }
+.betal-knapp .knapp { min-width: 240px; font-size: 17px; }
+.kort-om { display: grid; grid-template-columns: 180px 1fr; gap: 32px; align-items: center; max-width: 820px; }
+.kort-om img { width: 180px; height: 220px; object-fit: cover; border-radius: 14px; border: 1px solid var(--kant); }
+.kort-om h2 { margin: 10px 0 8px; }
+@media (max-width: 900px) { .kort-om { grid-template-columns: 1fr; gap: 18px; } .kort-om img { width: 140px; height: 172px; } }
