@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070b0f">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Your video | Indokalo</title>
+<link rel="stylesheet" href="/styles.css?v=20261202">
+<style>
+.vid-main { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+.vid-main h1 { font-size: clamp(28px, 4vw, 40px); margin: 12px 0 20px; }
+.vid-main video { display: block; width: 100%; max-height: 78vh; background: #000; border-radius: 14px; }
+.vid-last { margin: 16px 0 0; }
+.vid-boks { margin-top: 28px; background: linear-gradient(160deg, #15212b, #0d141b); border: 1px solid var(--kant); border-radius: 16px; padding: 26px; }
+.belopar { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.belop { font: inherit; font-weight: 650; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(225,239,235,.35); background: rgba(255,255,255,.04); color: var(--tekst); cursor: pointer; }
+.belop.valt { background: var(--gull); color: #201707; border-color: var(--gull); }
+.vid-boks label { display: block; font-size: 14px; color: var(--svak); margin: 6px 0 14px; }
+.vid-boks input { font: inherit; width: 160px; margin-left: 8px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--kant); background: #0b1117; color: var(--tekst); }
+.vid-boks .knapp { border: 0; cursor: pointer; width: 100%; font-size: 17px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="privacy-header"><div class="innhald"><a class="logo liten" href="/" aria-label="Indokalo">INDOKALO <span>FILM</span></a><a href="mailto:film@indokalo.com">film@indokalo.com</a></div></header>
+<main id="main" class="vid-main">
+  <div class="merke">Your video</div>
+  <h1 id="tittel">Loading …</h1>
+  <div id="innhald" hidden>
+    <video id="video" controls playsinline preload="metadata"></video>
+    <p class="vid-last"><a class="knapp tom" id="last-ned" href="#">Download the video</a></p>
+    <section class="vid-boks" id="betal" aria-labelledby="betal-tittel">
+      <h2 id="betal-tittel">Pay what it is worth to you</h2>
+      <p class="svak">If you like the video and use it, pay what you think it is worth. If you do not use it, you pay nothing.</p>
+      <form id="skjema" method="get" action="">
+        <input type="hidden" name="t" id="t">
+        <div class="belopar" id="belopar" role="group" aria-label="Amounts"></div>
+        <label>Or another amount (<span id="eining">USD</span>) <input type="number" name="a" id="a" step="1" required inputmode="numeric"></label>
+        <button class="knapp full" type="submit">Pay</button>
+      </form>
+      <p class="svak small">Card, Apple Pay or Google Pay through Stripe, with a receipt from Indokalo AS.</p>
+    </section>
+    <section class="vid-boks" id="takk" hidden aria-labelledby="takk-tittel">
+      <h2 id="takk-tittel">Thank you!</h2>
+      <p id="takk-tekst">Your payment went through. Good luck with the video.</p>
+    </section>
+  </div>
+  <p id="feil" class="svak" hidden>This link does not work any more. Reply to our e-mail, or write to <a href="mailto:film@indokalo.com">film@indokalo.com</a>, and we will help.</p>
+</main>
+<footer><div class="innhald"><div>Indokalo AS · Norwegian company no. 937 822 553 · Norway</div><div><a href="mailto:film@indokalo.com">film@indokalo.com</a> · <a href="/privacy.html">Privacy &amp; company details</a></div></div></footer>
+<script>
+(function () {
+  var APP = 'https://bob-app-3ul.pages.dev';
+  var q = new URLSearchParams(location.search), T = (q.get('t') || '').toLowerCase(), S = q.get('betalt') || '';
+  var el = function (id) { return document.getElementById(id); };
+  function feil() { el('tittel').textContent = 'Video not found'; el('feil').hidden = false; }
+  if (!/^[0-9a-f]{32}$/.test(T)) return feil();
+  function pengar(n, v) { return v === 'nok' ? n.toLocaleString('nb-NO') + ' kr' : '$' + n.toLocaleString('en-US'); }
+  fetch(APP + '/api/film-info?t=' + T).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.ok) return feil();
+    var tittel = d.butikk + (d.produkt ? ' – ' + d.produkt : '');
+    el('tittel').textContent = tittel;
+    document.title = 'Your video – ' + d.butikk + ' | Indokalo';
+    el('video').src = APP + '/api/film-hent?t=' + T;
+    el('last-ned').href = APP + '/api/film-hent?t=' + T + '&dl=1';
+    el('skjema').action = APP + '/api/film-betal';
+    el('t').value = T;
+    el('eining').textContent = d.valuta === 'nok' ? 'NOK' : 'USD';
+    var a = el('a');
+    a.value = d.standard;
+    (d.forslag || []).forEach(function (n) {
+      var k = document.createElement('button');
+      k.type = 'button';
+      k.className = 'belop' + (n === d.standard ? ' valt' : '');
+      k.setAttribute('data-a', n);
+      k.textContent = pengar(n, d.valuta);
+      k.addEventListener('click', function () {
+        a.value = n;
+        document.querySelectorAll('.belop').forEach(function (x) { x.classList.toggle('valt', x === k); });
+      });
+      el('belopar').appendChild(k);
+    });
+    a.addEventListener('input', function () {
+      document.querySelectorAll('.belop').forEach(function (x) { x.classList.toggle('valt', x.getAttribute('data-a') === a.value); });
+    });
+    el('innhald').hidden = false;
+    if (/^cs_(?:live|test)_[A-Za-z0-9]{10,200}$/.test(S)) {
+      el('betal').hidden = true;
+      el('takk').hidden = false;
+      fetch(APP + '/api/film-takk?t=' + T + '&s=' + encodeURIComponent(S)).then(function (r) { return r.json(); }).then(function (b) {
+        if (!b || !b.betalt) el('takk-tekst').textContent = 'Thank you! If your card was charged, you get a receipt from Stripe by e-mail.';
+      }).catch(function () {});
+    }
+  }).catch(feil);
+})();
+</script>
+</body>
+</html>
