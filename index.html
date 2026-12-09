@@ -12,25 +12,33 @@
 <meta property="og:url" content="https://indokalo.com/">
 <meta property="og:title" content="A product video for your online shop | Indokalo">
 <meta property="og:description" content="You see the finished video first, then pay what you think it is worth – or nothing.">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://indokalo.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css?v=20261202">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Indokalo","legalName":"Indokalo AS","url":"https://indokalo.com/","email":"film@indokalo.com","identifier":"937822553","founder":{"@type":"Person","name":"Sondre Franco Grimen"},"address":{"@type":"PostalAddress","addressCountry":"NO"}}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="hero">
+  <video id="hero-video" autoplay muted loop playsinline preload="metadata" poster="eksempel.jpg" aria-hidden="true"><source src="eksempel.mp4" type="video/mp4"></video>
   <nav class="topnav" aria-label="Main navigation">
     <a class="logo" href="/" aria-label="Indokalo – top">INDOKALO <span>FILM</span></a>
-    <div class="nav-links"><a href="#how">How it works</a><a href="#pay">Pay</a><a class="nav-kontakt" href="mailto:film@indokalo.com">Write to us ↗</a></div>
+    <div class="nav-links"><a href="#example">Example</a><a href="#pay">Pay</a><a class="nav-kontakt" href="mailto:film@indokalo.com">Write to us ↗</a></div>
   </nav>
   <div class="innhald hero-copy">
     <p class="hero-eyebrow">Product videos for online shops</p>
     <h1>A video of your product. You see it first – <em>and pay what you think it is worth.</em></h1>
     <p class="ingress">Short videos for Instagram, TikTok and Facebook, made from the product photos you already have.</p>
-    <div class="knappar"><a class="knapp full" href="#how">How it works ↓</a><a class="knapp tom" href="#pay">Pay for your video</a></div>
+    <div class="knappar"><a class="knapp full" href="#example">See the example ↓</a><a class="knapp tom" href="#pay">Pay for your video</a></div>
   </div>
+  <button class="lyd" type="button" id="lyd" aria-pressed="false">🔇 Sound on</button>
 </header>
 <main id="main">
+
+<section id="example" class="djup" aria-labelledby="example-title"><div class="innhald">
+  <div class="section-heading"><div><div class="merke">Example</div><h2 id="example-title">What a <em>commercial</em> can look like.</h2></div></div>
+  <div class="eksempel"><video controls preload="metadata" poster="eksempel.jpg" playsinline><source src="eksempel.mp4" type="video/mp4">Your browser cannot play this video.</video></div>
+</div></section>
 
 <section id="how" aria-labelledby="how-title"><div class="innhald">
   <div class="section-heading"><div><div class="merke">How it works</div><h2 id="how-title">Three steps. <em>No risk.</em></h2></div></div>
@@ -57,5 +65,17 @@
 </div></section>
 </main>
 <footer><div class="innhald"><a class="logo liten" href="/" aria-label="Indokalo">INDOKALO <span>FILM</span></a><div>Indokalo AS · Norwegian company no. 937 822 553 · Norway</div><div><a href="mailto:film@indokalo.com">film@indokalo.com</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy &amp; company details</a></div></div></footer>
+<script>
+(function () {
+  var v = document.getElementById('hero-video'), b = document.getElementById('lyd');
+  if (!v || !b) return;
+  b.addEventListener('click', function () {
+    v.muted = !v.muted;
+    b.setAttribute('aria-pressed', String(!v.muted));
+    b.textContent = v.muted ? '🔇 Sound on' : '🔊 Sound off';
+    if (!v.muted) v.play();
+  });
+})();
+</script>
 </body>
 </html>
